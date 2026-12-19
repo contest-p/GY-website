@@ -1855,6 +1855,7 @@ html:not(.js-reveal) .chart__line {
   overflow: visible;
   opacity: 0;
   transform-origin: 50% 50%;
+  will-change: transform, opacity;
 }
 
 /* 고글 본체: 헬멧 연결부(화면 위쪽)를 축으로 내려오고 젖혀 올라간다 */
@@ -1863,6 +1864,7 @@ html:not(.js-reveal) .chart__line {
   inset: 0;
   transform-origin: 50% -55%;
   transform: translateY(-125%) rotateX(-70deg);
+  will-change: transform;
 }
 
 .nvg__view,
@@ -1876,7 +1878,6 @@ html:not(.js-reveal) .chart__line {
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.8;
 }
 
 .nvg__view {
@@ -1898,7 +1899,6 @@ html:not(.js-reveal) .chart__line {
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55));
 }
 
 .nvg__arm { fill: url(#nvg-metal); }
@@ -1988,7 +1988,7 @@ html:not(.js-reveal) .chart__line {
 .nvg__flash {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 40%, #fffdf2 0%, #fff6d8 45%, rgba(255, 246, 216, 0.6) 100%);
+  background: radial-gradient(circle at 50% 35%, rgba(255, 250, 230, 0.9) 0%, rgba(255, 244, 214, 0.35) 55%, transparent 100%);
   opacity: 0;
 }
 
@@ -2013,17 +2013,25 @@ html:not(.js-reveal) .chart__line {
   animation: nvg-glass-off 1.8s linear forwards;
 }
 
-.nvg.is-lowering .nvg__view,
 .nvg.is-lowering .nvg__eye {
-  animation-name: nvg-grain, nvg-fade-late;
+  animation: nvg-fade-late 1.8s linear forwards;
+}
+
+/* 녹색 화면(backdrop-filter)은 무거워서, 고글이 움직이는 동안(렌즈가 꺼져 검은 동안)은 아예 숨겨 둔다
+   → 내려오는 프레임이 끊기지 않고 부드럽다 */
+.nvg.is-lowering .nvg__view,
+.nvg.is-lowering .nvg__shade {
+  animation-name: nvg-grain, nvg-view-in;
   animation-duration: 0.35s, 1.8s;
   animation-timing-function: steps(4), linear;
   animation-iteration-count: infinite, 1;
   animation-fill-mode: none, forwards;
 }
 
-.nvg.is-lowering .nvg__shade {
-  animation: nvg-fade-late 1.8s linear forwards;
+@keyframes nvg-view-in {
+  0%, 30% { visibility: hidden; opacity: 1; }
+  31%, 74% { visibility: visible; opacity: 1; }
+  100% { visibility: visible; opacity: 0; }
 }
 
 .nvg.is-lowering .nvg__hud {
@@ -2034,29 +2042,25 @@ html:not(.js-reveal) .chart__line {
 @keyframes nvg-device-down {
   0% {
     transform: translateY(-125%) rotateX(-70deg);
-    animation-timing-function: cubic-bezier(0.3, 0.6, 0.35, 1);
+    animation-timing-function: cubic-bezier(0.22, 0.8, 0.3, 1);
   }
-  26% {
-    transform: translateY(0) rotateX(0deg);
-    animation-timing-function: ease-out;
+  28% {
+    transform: translateY(0.6%) rotateX(0.6deg);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
   }
-  30% {
-    transform: translateY(1.2%) rotateX(1.5deg); /* 걸리는 순간의 반동 */
-    animation-timing-function: ease-in-out;
-  }
-  34%, 100% {
-    transform: translateY(0) rotateX(0deg);
+  36%, 100% {
+    transform: translateY(0) rotateX(0deg); /* 살짝 눌렸다가 제자리에 안착 */
   }
 }
 
 /* 눈컵이 얼굴에 가까워질수록 바깥 빛이 가려진다 */
 @keyframes nvg-dark-in {
-  0%, 8% {
+  0%, 6% {
     opacity: 0;
     transform: scale(1.4);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.3, 1);
   }
-  27%, 100% {
+  30%, 100% {
     opacity: 1;
     transform: scale(1);
   }
@@ -2064,9 +2068,9 @@ html:not(.js-reveal) .chart__line {
 
 /* 렌즈 속으로 빨려 들어가며 시야가 열림 */
 @keyframes nvg-zoom-in {
-  0%, 56% {
+  0%, 54% {
     transform: translate(-50%, -50%) scale(1);
-    animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.35, 1);
   }
   100% {
     transform: translate(-50%, -50%) scale(3.4);
@@ -2074,16 +2078,14 @@ html:not(.js-reveal) .chart__line {
 }
 
 @keyframes nvg-power-on {
-  0%, 33% { opacity: 1; background-color: #000; }
-  36% { opacity: 0.95; background-color: #d6ffc8; } /* 튜브 켜지는 순간 번쩍 */
-  40% { opacity: 0.2; background-color: #9dff8a; }
-  43% { opacity: 0.45; background-color: #9dff8a; } /* 한 번 더 깜빡 */
-  52%, 100% { opacity: 0; background-color: #9dff8a; }
+  0%, 32% { opacity: 1; background-color: #000; }
+  42% { opacity: 0.55; background-color: #0f2a0c; } /* 튜브가 서서히 밝아짐 (번쩍임 없음) */
+  52%, 100% { opacity: 0; background-color: #0f2a0c; }
 }
 
 @keyframes nvg-glass-off {
-  0%, 32% { opacity: 1; }
-  36%, 100% { opacity: 0; }
+  0%, 30% { opacity: 1; }
+  40%, 100% { opacity: 0; }
 }
 
 @keyframes nvg-fade-late {
@@ -2093,9 +2095,7 @@ html:not(.js-reveal) .chart__line {
 
 @keyframes nvg-hud {
   0%, 44% { opacity: 0; }
-  48% { opacity: 1; }
-  50% { opacity: 0.3; }
-  53%, 68% { opacity: 1; }
+  54%, 66% { opacity: 1; }
   78%, 100% { opacity: 0; }
 }
 
@@ -2120,17 +2120,24 @@ html:not(.js-reveal) .chart__line {
   animation: nvg-glass-on 1.6s linear forwards;
 }
 
-.nvg.is-raising .nvg__view,
-.nvg.is-raising .nvg__shade {
+.nvg.is-raising .nvg__eye {
   animation: nvg-fade-early 1.6s linear forwards;
 }
 
-.nvg.is-raising .nvg__eye {
-  animation-name: nvg-grain, nvg-fade-early;
+/* 올릴 때도 렌즈가 꺼진 뒤(고글이 움직이는 동안)에는 녹색 화면을 숨긴다 */
+.nvg.is-raising .nvg__view,
+.nvg.is-raising .nvg__shade {
+  animation-name: nvg-grain, nvg-view-out;
   animation-duration: 0.35s, 1.6s;
   animation-timing-function: steps(4), linear;
   animation-iteration-count: infinite, 1;
   animation-fill-mode: none, forwards;
+}
+
+@keyframes nvg-view-out {
+  0% { visibility: visible; opacity: 0; }
+  14%, 50% { visibility: visible; opacity: 1; }
+  51%, 100% { visibility: hidden; opacity: 1; }
 }
 
 .nvg.is-raising .nvg__hud {
@@ -2157,9 +2164,9 @@ html:not(.js-reveal) .chart__line {
   0%, 50% {
     opacity: 1;
     transform: scale(1);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
   }
-  68%, 100% {
+  72%, 100% {
     opacity: 0;
     transform: scale(1.4);
   }
@@ -2167,9 +2174,9 @@ html:not(.js-reveal) .chart__line {
 
 /* 헬멧 축을 중심으로 위로 젖혀 올림 */
 @keyframes nvg-device-up {
-  0%, 52% {
+  0%, 50% {
     transform: translateY(0) rotateX(0deg);
-    animation-timing-function: cubic-bezier(0.55, 0, 0.7, 0.3);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.25, 1);
   }
   100% {
     transform: translateY(-125%) rotateX(-70deg);
@@ -2177,13 +2184,12 @@ html:not(.js-reveal) .chart__line {
 }
 
 @keyframes nvg-power-off {
-  0%, 44% { opacity: 0; background-color: #000; }
-  47% { opacity: 0.85; background-color: #d6ffc8; } /* 꺼지기 직전 번쩍 */
-  52%, 100% { opacity: 1; background-color: #000; }
+  0%, 38% { opacity: 0; background-color: #0f2a0c; }
+  50%, 100% { opacity: 1; background-color: #000; } /* 튜브가 서서히 어두워짐 (번쩍임 없음) */
 }
 
 @keyframes nvg-glass-on {
-  0%, 50% { opacity: 0; }
+  0%, 46% { opacity: 0; }
   56%, 100% { opacity: 1; }
 }
 
@@ -2193,14 +2199,14 @@ html:not(.js-reveal) .chart__line {
 }
 
 @keyframes nvg-hud-off {
-  0%, 18% { opacity: 0; }
-  24%, 42% { opacity: 1; }
-  46%, 100% { opacity: 0; }
+  0%, 14% { opacity: 0; }
+  24%, 32% { opacity: 1; }
+  42%, 100% { opacity: 0; }
 }
 
 @keyframes nvg-glare {
-  0%, 58% { opacity: 0; }
-  70% { opacity: 0.85; } /* 고글을 올리자 햇빛에 눈이 부심 */
+  0%, 60% { opacity: 0; }
+  74% { opacity: 0.28; } /* 고글을 올리자 햇빛이 살짝 들어옴 (눈부심은 약하게) */
   100% { opacity: 0; }
 }
 
