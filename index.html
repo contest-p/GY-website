@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="경제, AI, 컴퓨터, 그리고 해병대. 박경연(GY.PARK)의 포트폴리오">
+  <title>GY.PARK · 박경연 Portfolio</title>
+
+  <!-- 웹 폰트(허용 범위): 제목 Rajdhani, 데이터 표기 JetBrains Mono, 한글 Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- defer: HTML을 다 읽은 뒤 순서대로 실행된다 -->
+  <script src="js/theme.js" defer></script>
+  <script src="js/nav.js" defer></script>
+  <script src="js/reveal.js" defer></script>
+  <script src="js/typing.js" defer></script>
+  <script src="js/hud.js" defer></script>
+  <script src="js/projects.js" defer></script>
+  <script src="js/form.js" defer></script>
+  <script src="js/buddy.js" defer></script>
+</head>
+<body>
+  <!-- ============ Header / Nav ============ -->
+  <header class="header" id="header">
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="#hero" class="nav__logo">
+        <span class="nav__mark" aria-hidden="true"></span>
+        GY.PARK
+        <span class="nav__sub">// PORTFOLIO</span>
+      </a>
+
+      <ul class="nav__menu" id="nav-menu">
+        <li><a href="#about" class="nav__link"><span class="nav__num">01</span>About</a></li>
+        <li><a href="#skills" class="nav__link"><span class="nav__num">02</span>Skills</a></li>
+        <li><a href="#projects" class="nav__link"><span class="nav__num">03</span>Projects</a></li>
+        <li><a href="#contact" class="nav__link"><span class="nav__num">04</span>Contact</a></li>
+      </ul>
+
+      <div class="nav__actions">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="다크 모드 전환">
+          <span class="theme-toggle__label theme-toggle__label--day">DAY</span>
+          <span class="theme-toggle__label theme-toggle__label--night">NIGHT</span>
+        </button>
+        <button type="button" class="hamburger" id="hamburger" aria-label="메뉴 열기" aria-expanded="false" aria-controls="nav-menu">
+          <span class="hamburger__bar"></span>
+          <span class="hamburger__bar"></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ Hero ============ -->
+    <section class="hero" id="hero">
+      <span class="corner corner--tl" aria-hidden="true"></span>
+      <span class="corner corner--tr" aria-hidden="true"></span>
+      <span class="corner corner--bl" aria-hidden="true"></span>
+      <span class="corner corner--br" aria-hidden="true"></span>
+
+      <div class="container hero__inner">
+        <div class="hero__status mono" aria-hidden="true">
+          <span><i class="dot"></i>SYS.ONLINE</span>
+          <span>35.15°N 128.69°E</span>
+          <span id="hud-clock">--:--:--</span>
+          <span id="hud-coords">X 0000 · Y 0000</span>
+        </div>
+
+        <div class="hero__grid">
+          <div class="hero__text">
+            <p class="hero__eyebrow mono">OPERATOR PROFILE // 경제학과 대학생</p>
+            <h1 class="hero__title">
+              <span class="visually-hidden">박경연, </span>
+              <span class="hero__line">GY.PARK</span>
+            </h1>
+            <p class="hero__mission mono">
+              <span class="hero__mission-label">MISSION</span>
+              <span id="typing-text"></span><span class="cursor" aria-hidden="true">_</span>
+            </p>
+            <p class="hero__desc">
+              경제학을 공부하는 대학생 박경연입니다.<br>
+              경제학과 컴퓨터를 연결해 응용해 보고 싶습니다.
+            </p>
+            <div class="hero__cta">
+              <a href="#projects" class="btn btn--primary">작전 기록 보기</a>
+              <a href="#contact" class="btn btn--ghost">통신 열기</a>
+            </div>
+          </div>
+
+          <!-- 관심 분야 4개를 레이더 위 점으로 표시 -->
+          <div class="radar-wrap">
+            <div class="radar" aria-label="관심 분야 레이더: 경제, AI, 컴퓨터, 군대" role="img">
+              <span class="radar__ring radar__ring--1"></span>
+              <span class="radar__ring radar__ring--2"></span>
+              <span class="radar__ring radar__ring--3"></span>
+              <span class="radar__axis radar__axis--x"></span>
+              <span class="radar__axis radar__axis--y"></span>
+              <span class="radar__sweep"></span>
+              <span class="blip blip--econ"><i></i>ECON</span>
+              <span class="blip blip--ai"><i></i>AI</span>
+              <span class="blip blip--code"><i></i>CODE</span>
+              <span class="blip blip--rok"><i></i>ROK</span>
+            </div>
+            <p class="radar__caption mono">SECTOR SCAN · 관심 분야 4</p>
+
+            <!-- 잡아서 끌 수 있는 해병대 독수리 엠블럼. 놓으면 낙하산이나 장갑차로 바뀌어 제자리로 돌아온다 -->
+            <div class="buddy-home" id="buddy-home">
+              <div class="buddy" id="buddy" role="img" aria-label="대한민국 해병대 독수리 엠블럼. 마우스로 잡아서 끌 수 있어요">
+                <div class="buddy__float">
+                  <!-- 낙하산 (위로 끌었다 놓으면) -->
+                  <svg class="buddy__chute" viewBox="0 0 120 120" aria-hidden="true">
+                    <path class="chute__canopy" d="M8 46 Q60 -12 112 46 Q99 38 86 46 Q73 38 60 46 Q47 38 34 46 Q21 38 8 46 Z"/>
+                    <path class="chute__stripe" d="M60 4 Q50 24 47 43 L60 46 L73 43 Q70 24 60 4 Z"/>
+                    <path class="chute__line" d="M10 46 L50 86 M34 46 L54 84 M86 46 L66 84 M110 46 L70 86"/>
+                  </svg>
+                  <img class="buddy__img" src="images/rok-marine-emblem.png" alt="" width="554" height="554" draggable="false">
+                  <!-- 장갑차 (옆이나 아래로 끌었다 놓으면) -->
+                  <svg class="buddy__tank" viewBox="0 0 120 120" aria-hidden="true">
+                    <line class="tank__gun" x1="50" y1="46" x2="72" y2="43"/>
+                    <rect class="tank__turret" x="30" y="40" width="24" height="14" rx="3"/>
+                    <path class="tank__hull" d="M10 80 L14 54 L88 54 L110 68 L110 80 Z"/>
+                    <rect class="tank__window" x="20" y="60" width="10" height="6"/>
+                    <path class="tank__star" d="M66 60 L68.4 65.2 L74 65.6 L69.7 69.1 L71 74.6 L66 71.6 L61 74.6 L62.3 69.1 L58 65.6 L63.6 65.2 Z"/>
+                    <rect class="tank__track" x="8" y="80" width="104" height="22" rx="11"/>
+                    <g class="tank__wheels">
+                      <circle cx="21" cy="91" r="6"/><circle cx="41" cy="91" r="6"/><circle cx="60" cy="91" r="6"/>
+                      <circle cx="79" cy="91" r="6"/><circle cx="99" cy="91" r="6"/>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 흐르는 정보 띠: 같은 내용을 두 번 넣어 끊김 없이 반복 -->
+      <div class="ticker mono" aria-label="요약 정보">
+        <div class="ticker__track">
+          <ul class="ticker__list">
+            <li><b>ECON</b> 경제학 · 통계 그래프 분석</li>
+            <li><b>AI</b> Claude · ChatGPT</li>
+            <li><b>CODE</b> HTML · CSS · JavaScript</li>
+            <li><b>ROK</b> 대한민국 해병대</li>
+            <li><b>INTEREST</b> 군용 서비스</li>
+            <li><b>MSG</b> 다들 새해 복 많이 받으세요!</li>
+          </ul>
+          <ul class="ticker__list" aria-hidden="true">
+            <li><b>ECON</b> 경제학 · 통계 그래프 분석</li>
+            <li><b>AI</b> Claude · ChatGPT</li>
+            <li><b>CODE</b> HTML · CSS · JavaScript</li>
+            <li><b>ROK</b> 대한민국 해병대</li>
+            <li><b>INTEREST</b> 군용 서비스</li>
+            <li><b>MSG</b> 다들 새해 복 많이 받으세요!</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ About ============ -->
+    <section class="section" id="about">
+      <div class="container">
+        <header class="sec-head reveal">
+          <span class="sec-head__num mono">01</span>
+          <h2 class="sec-head__title">About</h2>
+          <span class="sec-head__label mono">DOSSIER · 신상 파일</span>
+        </header>
+
+        <div class="about">
+          <article class="dossier panel reveal">
+            <figure class="dossier__photo">
+              <img src="images/rok-marine-emblem.png" alt="박경연의 프로필 이미지: 대한민국 해병대 독수리 엠블럼" width="554" height="554">
+              <figcaption class="dossier__tag mono">ID · GY-2004</figcaption>
+            </figure>
+            <dl class="dossier__data mono">
+              <div><dt>NAME</dt><dd>박경연</dd></div>
+              <div><dt>CALLSIGN</dt><dd>GY.PARK</dd></div>
+              <div><dt>DOB</dt><dd>2004</dd></div>
+              <div><dt>ORIGIN</dt><dd>진해</dd></div>
+              <div><dt>UNIT</dt><dd>경제학과</dd></div>
+              <div><dt>INTEREST</dt><dd class="status-live">군용 서비스</dd></div>
+            </dl>
+          </article>
+
+          <div class="about__text reveal">
+            <p class="about__quote">
+              학교에서 배우는 <em>경제학</em>과<br>
+              코디세이에서 배우는 <em>개발</em>을<br>
+              하나로 잇습니다.
+            </p>
+            <p class="about__desc">
+              2004년생, 진해에서 자란 경제학과 대학생입니다.
+              이번 방학은 제대로 배우는 시간으로 삼으려 합니다.
+              경제·통계 그래프를 읽는 눈에 AI와 코드를 더해, 둘을 함께 응용할 줄 아는 사람이 되는 것이 목표입니다. 군용 서비스에도 관심이 있습니다.
+            </p>
+            <a class="link-arrow mono" href="https://github.com/contest-p" target="_blank" rel="noopener">github.com/contest-p →</a>
+          </div>
+        </div>
+
+        <!-- 관심 분야 4개: 같은 크기, 같은 비중 -->
+        <ul class="sectors">
+          <li class="sector panel reveal">
+            <span class="sector__code mono">SECTOR A</span>
+            <svg class="sector__graphic chart" viewBox="0 0 160 70" aria-hidden="true">
+              <polyline class="chart__grid" points="0,60 160,60"/>
+              <polyline class="chart__line" points="0,55 20,48 40,52 60,36 80,40 100,24 120,30 140,14 160,18"/>
+            </svg>
+            <h3 class="sector__title">Economy</h3>
+            <p class="sector__desc">경제학 · 통계 그래프 분석</p>
+          </li>
+          <li class="sector panel reveal">
+            <span class="sector__code mono">SECTOR B</span>
+            <svg class="sector__graphic net" viewBox="0 0 160 70" aria-hidden="true">
+              <line x1="20" y1="15" x2="80" y2="35"/><line x1="20" y1="55" x2="80" y2="35"/>
+              <line x1="80" y1="35" x2="140" y2="15"/><line x1="80" y1="35" x2="140" y2="55"/>
+              <line x1="20" y1="15" x2="20" y2="55"/><line x1="140" y1="15" x2="140" y2="55"/>
+              <circle cx="20" cy="15" r="4"/><circle cx="20" cy="55" r="4"/>
+              <circle class="net__core" cx="80" cy="35" r="6"/>
+              <circle cx="140" cy="15" r="4"/><circle cx="140" cy="55" r="4"/>
+            </svg>
+            <h3 class="sector__title">AI</h3>
+            <p class="sector__desc">Claude · ChatGPT를 써 봄</p>
+          </li>
+          <li class="sector panel reveal">
+            <span class="sector__code mono">SECTOR C</span>
+            <svg class="sector__graphic screen" viewBox="0 0 160 70" aria-hidden="true">
+              <rect class="screen__frame" x="42" y="4" width="76" height="48" rx="3"/>
+              <rect class="screen__bar" x="50" y="14" width="40" height="5"/>
+              <rect class="screen__bar screen__bar--2" x="50" y="25" width="56" height="5"/>
+              <rect class="screen__bar screen__bar--3" x="50" y="36" width="30" height="5"/>
+              <path class="screen__stand" d="M72 52 L70 62 L90 62 L88 52 M60 64 L100 64"/>
+            </svg>
+            <h3 class="sector__title">Computer</h3>
+            <p class="sector__desc">HTML · CSS · JavaScript 공부 중</p>
+          </li>
+          <li class="sector panel reveal">
+            <span class="sector__code mono">SECTOR D</span>
+            <svg class="sector__graphic insignia" viewBox="0 0 160 70" aria-hidden="true">
+              <polyline points="56,30 80,16 104,30"/>
+              <polyline points="56,44 80,30 104,44"/>
+              <polyline points="56,58 80,44 104,58"/>
+              <circle cx="128" cy="20" r="3"/><circle cx="32" cy="20" r="3"/>
+            </svg>
+            <h3 class="sector__title">Military</h3>
+            <p class="sector__desc">군용 서비스에 관심</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ Skills ============ -->
+    <section class="section section--alt" id="skills">
+      <div class="container">
+        <header class="sec-head reveal">
+          <span class="sec-head__num mono">02</span>
+          <h2 class="sec-head__title">Skills</h2>
+          <span class="sec-head__label mono">LOADOUT · 보유 장비</span>
+        </header>
+
+        <div class="loadout">
+          <article class="slot panel reveal">
+            <p class="slot__head mono"><span>SLOT A</span><span class="chip">PRIMARY</span></p>
+            <h3 class="slot__title">분석</h3>
+            <ul class="slot__list">
+              <li>경제학 그래프 분석</li>
+              <li>통계 그래프 분석</li>
+            </ul>
+          </article>
+          <article class="slot panel reveal">
+            <p class="slot__head mono"><span>SLOT B</span><span class="chip">SECONDARY</span></p>
+            <h3 class="slot__title">웹 개발</h3>
+            <ul class="slot__list">
+              <li>HTML · 시맨틱 마크업</li>
+              <li>CSS · Flexbox, Grid, 반응형</li>
+              <li>JavaScript · DOM, 이벤트, fetch</li>
+              <li>Git · GitHub Pages</li>
+            </ul>
+          </article>
+          <article class="slot panel reveal">
+            <p class="slot__head mono"><span>SLOT C</span><span class="chip">SUPPORT</span></p>
+            <h3 class="slot__title">AI &amp; 도구</h3>
+            <ul class="slot__list">
+              <li>Claude 유료 플랜을 써 봄</li>
+              <li>ChatGPT 유료 플랜을 써 봄</li>
+              <li>VS Code를 써 봄</li>
+            </ul>
+          </article>
+        </div>
+
+        <h3 class="log-title mono reveal">MISSION LOG</h3>
+        <ol class="log reveal">
+          <li class="log__item">
+            <span class="log__time mono">2004</span>
+            <p class="log__what">진해 출생</p>
+          </li>
+          <li class="log__item">
+            <span class="log__time mono">ROK</span>
+            <p class="log__what">대한민국 해병대 복무</p>
+          </li>
+          <li class="log__item">
+            <span class="log__time mono">UNIV</span>
+            <p class="log__what">경제학과 재학</p>
+          </li>
+          <li class="log__item">
+            <span class="log__time mono">2026</span>
+            <p class="log__what">코디세이 미션 1</p>
+          </li>
+          <li class="log__item log__item--now">
+            <span class="log__time mono">NOW</span>
+            <p class="log__what">방학 동안 웹 기초 완성<span class="chip chip--live">IN PROGRESS</span></p>
+          </li>
+          <li class="log__item log__item--next">
+            <span class="log__time mono">NEXT</span>
+            <p class="log__what">경제학 × 개발 연계 응용<span class="chip">QUEUED</span></p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ Projects ============ -->
+    <section class="section" id="projects">
+      <div class="container">
+        <header class="sec-head reveal">
+          <span class="sec-head__num mono">03</span>
+          <h2 class="sec-head__title">Projects</h2>
+          <span class="sec-head__label mono">OPERATIONS · GitHub 실시간</span>
+        </header>
+
+        <div class="filters mono" id="filters" role="group" aria-label="언어별 필터"></div>
+
+        <!-- 상태(로딩/성공/에러/빈)에 따라 JS가 이 영역을 다시 그린다 -->
+        <div class="projects" id="projects-list" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ============ Contact ============ -->
+    <section class="section section--alt" id="contact">
+      <div class="container">
+        <header class="sec-head reveal">
+          <span class="sec-head__num mono">04</span>
+          <h2 class="sec-head__title">Contact</h2>
+          <span class="sec-head__label mono">COMMS · 통신</span>
+        </header>
+
+        <div class="contact">
+          <div class="contact__info reveal">
+            <p class="contact__big">다들 새해 복<br>많이 받으세요!</p>
+            <p class="contact__desc">함께 공부하거나 이야기 나누고 싶다면 편하게 연락 주세요.</p>
+            <dl class="contact__freq mono">
+              <div><dt>MAIL</dt><dd><a href="mailto:3528lebron@gmail.com">3528lebron@gmail.com</a></dd></div>
+              <div><dt>GITHUB</dt><dd><a href="https://github.com/contest-p" target="_blank" rel="noopener">contest-p</a></dd></div>
+            </dl>
+          </div>
+
+          <form class="form panel reveal" id="contact-form" novalidate>
+            <p class="form__head mono"><span><i class="dot"></i>CHANNEL OPEN</span><span>SECURE</span></p>
+            <div class="form__field">
+              <label for="name" class="form__label mono">NAME · 이름</label>
+              <input type="text" id="name" name="name" class="form__input" placeholder="홍길동" autocomplete="name">
+              <p class="form__error" id="name-error"></p>
+            </div>
+            <div class="form__field">
+              <label for="email" class="form__label mono">EMAIL · 이메일</label>
+              <input type="email" id="email" name="email" class="form__input" placeholder="you@example.com" autocomplete="email">
+              <p class="form__error" id="email-error"></p>
+            </div>
+            <div class="form__field">
+              <label for="message" class="form__label mono">MESSAGE · 메시지</label>
+              <textarea id="message" name="message" class="form__input form__textarea" rows="5" placeholder="하고 싶은 말을 남겨 주세요"></textarea>
+              <p class="form__error" id="message-error"></p>
+            </div>
+            <button type="submit" class="btn btn--primary btn--block">보내기 · TRANSMIT</button>
+            <p class="form__success" id="form-success" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ Footer ============ -->
+  <footer class="footer">
+    <div class="container footer__inner mono">
+      <p>© 2026 GY.PARK · 박경연 // END OF TRANSMISSION</p>
+      <ul class="footer__social">
+        <li><a href="https://github.com/contest-p" class="footer__link" id="footer-github" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="mailto:3528lebron@gmail.com" class="footer__link">Email</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <button type="button" class="scroll-top mono" id="scroll-top" aria-label="맨 위로 이동">TOP</button>
+</body>
+</html>
