@@ -27,124 +27,62 @@ js/buddy.js       드래그하는 해병대 엠블럼
 images/           엠블럼, 파비콘
 ```
 
-## 작동 원리 (그림으로 보기)
-모든 기능은 같은 순서로 움직입니다. **사용자가 무언가 하면(이벤트) → 값이 바뀌고(상태) → 그 값에 맞게 화면이 바뀝니다.**
+## 작동 원리
+모든 기능은 딱 3단계로 움직입니다.
 
-### 1. 스크롤할 때
 ```mermaid
-sequenceDiagram
-    actor 사용자
-    participant 브라우저
-    participant JS as nav.js · reveal.js
-    participant 화면
-
-    사용자->>브라우저: 아래로 스크롤
-    브라우저->>JS: scroll 이벤트 (지금 스크롤 위치 전달)
-    alt 60px 넘게 내려감
-        JS->>화면: 헤더 배경을 진하게
-    end
-    alt 300px 넘게 내려감
-        JS->>화면: 맨 위로(TOP) 버튼 보이기
-    end
-    브라우저->>JS: 섹션이 20% 보임 (Intersection Observer, threshold 0.2)
-    JS->>화면: 섹션이 아래에서 위로 떠오르며 나타남
-    사용자->>화면: TOP 버튼 클릭
-    화면-->>사용자: 맨 위로 부드럽게 이동
+flowchart LR
+    A["👆 사용자가 행동<br/>(클릭, 스크롤)"] --> B["🔢 값이 바뀜"] --> C["🖥️ 화면이 바뀜"]
 ```
 
-### 2. DAY / NIGHT 버튼을 누를 때
+### 1. 스크롤
 ```mermaid
-sequenceDiagram
-    actor 사용자
-    participant JS as theme.js
-    participant 저장소 as localStorage
-    participant 화면
-
-    사용자->>JS: DAY/NIGHT 버튼 클릭
-    JS->>화면: 야간투시경 고글이 내려오는(올라가는) 연출 시작
-    Note over JS: 렌즈가 화면을 덮은 순간
-    JS->>JS: theme 값 변경 (light ↔ dark)
-    JS->>저장소: theme 저장
-    JS->>화면: html의 data-theme 변경 → CSS 변수 색 전체 교체
-    JS->>화면: 연출 끝, 고글 사라짐
-    Note over 저장소,화면: 새로고침해도 저장된 테마로 시작<br/>저장된 값이 없으면 컴퓨터의 다크 모드 설정을 따름
+flowchart LR
+    A["스크롤을 내림"] --> B{"얼마나 내렸나?"}
+    B -- "60px 넘음" --> C["헤더 배경이 진해짐"]
+    B -- "300px 넘음" --> D["TOP 버튼이 나타남"]
+    A --> E["섹션이 20% 보임<br/>(threshold 0.2)"] --> F["섹션이 스르륵 나타남"]
 ```
 
-### 3. 페이지를 열 때 GitHub 프로젝트 불러오기
+### 2. DAY / NIGHT 버튼
 ```mermaid
-sequenceDiagram
-    actor 사용자
-    participant JS as projects.js
-    participant API as GitHub API
-    participant 화면
-
-    사용자->>JS: 페이지 열기
-    JS->>화면: status = 로딩 → "로딩 중..." 표시
-    JS->>API: fetch + async/await 로 저장소 목록 요청
-    alt 성공 + 저장소 있음
-        API-->>JS: 저장소 목록
-        JS->>화면: status = 성공 → 프로젝트 카드 표시
-    else 성공 + 저장소 없음
-        API-->>JS: 빈 목록
-        JS->>화면: status = 빈 상태 → "표시할 프로젝트가 없습니다"
-    else 실패 (인터넷 끊김, 요청 횟수 초과 403)
-        API-->>JS: 에러 (try/catch로 잡음)
-        JS->>화면: status = 에러 → 에러 문구 + 다시 시도 버튼
-        사용자->>JS: 다시 시도 클릭
-        JS->>API: 처음부터 다시 요청
-    end
+flowchart LR
+    A["버튼 클릭"] --> B["고글 연출"] --> C["테마 바뀜<br/>+ 저장"] --> D["화면 색이 바뀜"]
 ```
-요청 주소: `https://api.github.com/users/contest-p/repos`
+저장해 두기 때문에 새로고침해도 고른 테마가 그대로입니다.
 
-### 4. 언어 필터를 누를 때
+### 3. GitHub 프로젝트
 ```mermaid
-sequenceDiagram
-    actor 사용자
-    participant JS as projects.js
-    participant 화면
-
-    사용자->>JS: 언어 버튼 클릭 (예: CSS)
-    JS->>JS: filter 값 = CSS
-    JS->>JS: array.filter()로 CSS 저장소만 고르기
-    JS->>화면: 고른 카드만 다시 그리기 + 누른 버튼 강조
+flowchart LR
+    A["페이지 열림"] --> B["로딩 중..."] --> C{"불러오기 결과"}
+    C -- "성공" --> D["프로젝트 카드 표시"]
+    C -- "프로젝트 0개" --> E["'프로젝트가 없습니다'"]
+    C -- "실패" --> F["에러 문구 +<br/>다시 시도 버튼"]
+    F -- "다시 시도" --> B
 ```
 
-### 5. 문의 폼을 보낼 때
+### 4. 언어 필터
 ```mermaid
-sequenceDiagram
-    actor 사용자
-    participant JS as form.js
-    participant 화면
-
-    사용자->>JS: 보내기 클릭
-    JS->>JS: preventDefault (페이지 새로고침 막기)
-    JS->>JS: 칸마다 검사 (빈칸인지, 이메일 형식인지)
-    alt 틀린 칸이 있음
-        JS->>화면: 그 칸 옆에 빨간 에러 문구
-    else 모두 맞음
-        JS->>화면: 성공 메시지 표시 + 폼 비우기
-    end
+flowchart LR
+    A["CSS 버튼 클릭"] --> B["CSS만 골라냄"] --> C["CSS 카드만 보임"]
 ```
 
-### 6. 해병대 엠블럼을 끌었다 놓을 때
+### 5. 문의 폼
 ```mermaid
-sequenceDiagram
-    actor 사용자
-    participant JS as buddy.js
-    participant 화면
+flowchart LR
+    A["보내기 클릭"] --> B{"빈칸이나<br/>틀린 이메일?"}
+    B -- "있음" --> C["칸 옆에 빨간 안내"]
+    B -- "없음" --> D["전송 완료 메시지"]
+```
 
-    사용자->>JS: 엠블럼 잡기 (pointerdown)
-    loop 마우스를 움직이는 동안 (pointermove)
-        JS->>화면: 움직인 거리만큼 엠블럼이 따라옴
-    end
-    사용자->>JS: 놓기 (pointerup)
-    alt 위로 끌었음
-        JS->>화면: 낙하산으로 변신
-    else 옆이나 아래로 끌었음
-        JS->>화면: 장갑차로 변신
-    end
-    JS->>화면: 1.8초 동안 천천히 제자리로 복귀
-    JS->>화면: 다시 엠블럼으로
+### 6. 해병대 엠블럼
+```mermaid
+flowchart LR
+    A["잡고 끌기"] --> B["놓기"] --> C{"어느 쪽으로<br/>끌었나?"}
+    C -- "위" --> D["🪂 낙하산"]
+    C -- "옆, 아래" --> E["🛡️ 장갑차"]
+    D --> F["천천히 제자리로"]
+    E --> F
 ```
 
 ## 직접 만든 재미 요소
