@@ -394,41 +394,97 @@
 
   <button type="button" class="scroll-top mono" id="scroll-top" aria-label="맨 위로 이동">TOP</button>
 
-  <!-- 야간투시경(NVG) 전환 연출: DAY/NIGHT 버튼을 누를 때만 잠깐 나타난다 -->
+  <!-- 야간투시경(NVG) 전환 연출: DAY/NIGHT 버튼을 누를 때만 잠깐 나타난다
+       - nvg__dark  : 눈에 고글이 닿으면 주변이 어두워지는 층 (움직이지 않고 서서히 어두워지기만 함)
+       - nvg__device: 고글 본체 (동그란 두 접안부 + 가운데 몸통 + 헬멧 연결 팔). 이것만 내려오고 올라간다 -->
   <div class="nvg" id="nvg" aria-hidden="true">
     <div class="nvg__stage">
-      <!-- 렌즈: 뒤에 있는 실제 페이지를 녹색 형광으로 바꿔 보여 준다 (backdrop-filter) -->
-      <div class="nvg__view"></div>
-      <span class="nvg__eye nvg__eye--l"></span>
-      <span class="nvg__eye nvg__eye--r"></span>
-      <!-- 고글 몸체: 두 개의 렌즈 구멍이 뚫린 검은 판 -->
-      <svg class="nvg__housing" viewBox="0 0 1600 900" preserveAspectRatio="none">
+      <svg class="nvg__dark" viewBox="0 0 1600 900" preserveAspectRatio="none">
         <defs>
-          <clipPath id="nvg-eyes" clipPathUnits="objectBoundingBox">
-            <ellipse cx="0.3375" cy="0.5" rx="0.20625" ry="0.36667"/>
-            <ellipse cx="0.6625" cy="0.5" rx="0.20625" ry="0.36667"/>
-          </clipPath>
-          <mask id="nvg-holes">
-            <rect width="1600" height="900" fill="#fff"/>
-            <circle cx="540" cy="450" r="330" fill="#000"/>
-            <circle cx="1060" cy="450" r="330" fill="#000"/>
-          </mask>
-          <radialGradient id="nvg-rim" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0.86" stop-color="#000"/>
-            <stop offset="0.93" stop-color="#2b302c"/>
-            <stop offset="1" stop-color="#0a0c0a"/>
+          <radialGradient id="nvg-feather">
+            <stop offset="0.8" stop-color="#000"/>
+            <stop offset="1" stop-color="#fff"/>
           </radialGradient>
+          <mask id="nvg-dark-holes" maskUnits="userSpaceOnUse" x="-1600" y="-900" width="4800" height="2700">
+            <rect x="-1600" y="-900" width="4800" height="2700" fill="#fff"/>
+            <circle cx="540" cy="450" r="410" fill="url(#nvg-feather)"/>
+            <circle cx="1060" cy="450" r="410" fill="url(#nvg-feather)"/>
+          </mask>
         </defs>
-        <g mask="url(#nvg-holes)">
-          <rect width="1600" height="900" fill="#060706"/>
-          <circle cx="540" cy="450" r="380" fill="url(#nvg-rim)"/>
-          <circle cx="1060" cy="450" r="380" fill="url(#nvg-rim)"/>
-          <path class="nvg__bridge" d="M760 200 L840 200 L860 250 L740 250 Z"/>
-        </g>
+        <rect x="-1600" y="-900" width="4800" height="2700" fill="#050605" mask="url(#nvg-dark-holes)"/>
       </svg>
-      <p class="nvg__hud nvg__hud--tl">NVG · GEN III</p>
-      <p class="nvg__hud nvg__hud--tr" id="nvg-state">PWR ON</p>
-      <p class="nvg__hud nvg__hud--bc">AUTO-GATED · GAIN 0.85</p>
+
+      <div class="nvg__device">
+        <!-- 렌즈: 뒤에 있는 실제 페이지를 녹색 형광으로 바꿔 보여 준다 (backdrop-filter) -->
+        <div class="nvg__view"></div>
+        <span class="nvg__eye nvg__eye--l"></span>
+        <span class="nvg__eye nvg__eye--r"></span>
+        <!-- 렌즈 가장자리 어둡게: 두 렌즈가 겹치는 가운데에 줄이 생기지 않도록 바깥 테두리에만 -->
+        <svg class="nvg__shade" viewBox="0 0 1600 900" preserveAspectRatio="none">
+          <defs>
+            <filter id="nvg-soft" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="28"/>
+            </filter>
+            <mask id="nvg-not-r" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
+              <rect width="1600" height="900" fill="#fff"/>
+              <circle cx="1060" cy="450" r="330" fill="#000" filter="url(#nvg-soft)"/>
+            </mask>
+            <mask id="nvg-not-l" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
+              <rect width="1600" height="900" fill="#fff"/>
+              <circle cx="540" cy="450" r="330" fill="#000" filter="url(#nvg-soft)"/>
+            </mask>
+          </defs>
+          <g mask="url(#nvg-not-r)">
+            <circle cx="540" cy="450" r="345" fill="none" stroke="#000" stroke-width="120" filter="url(#nvg-soft)"/>
+          </g>
+          <g mask="url(#nvg-not-l)">
+            <circle cx="1060" cy="450" r="345" fill="none" stroke="#000" stroke-width="120" filter="url(#nvg-soft)"/>
+          </g>
+        </svg>
+        <!-- 고글 본체 그림 (직사각형 판이 아니라 고글 모양 그대로) -->
+        <svg class="nvg__body" viewBox="0 0 1600 900" preserveAspectRatio="none">
+          <defs>
+            <clipPath id="nvg-eyes" clipPathUnits="objectBoundingBox">
+              <ellipse cx="0.3375" cy="0.5" rx="0.20625" ry="0.36667"/>
+              <ellipse cx="0.6625" cy="0.5" rx="0.20625" ry="0.36667"/>
+            </clipPath>
+            <mask id="nvg-body-holes" maskUnits="userSpaceOnUse" x="-400" y="-1200" width="2400" height="2200">
+              <rect x="-400" y="-1200" width="2400" height="2200" fill="#fff"/>
+              <circle cx="540" cy="450" r="330" fill="#000"/>
+              <circle cx="1060" cy="450" r="330" fill="#000"/>
+            </mask>
+            <linearGradient id="nvg-metal" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3a403a"/>
+              <stop offset="0.5" stop-color="#1c201c"/>
+              <stop offset="1" stop-color="#0c0e0c"/>
+            </linearGradient>
+            <radialGradient id="nvg-cup">
+              <stop offset="0.8" stop-color="#0a0b0a"/>
+              <stop offset="0.9" stop-color="#252925"/>
+              <stop offset="1" stop-color="#070807"/>
+            </radialGradient>
+          </defs>
+          <g mask="url(#nvg-body-holes)">
+            <!-- 헬멧에 거는 연결 팔 (화면 위쪽 밖으로 이어짐) -->
+            <path class="nvg__arm" d="M730 -1200 L870 -1200 L880 120 L720 120 Z"/>
+            <rect class="nvg__arm-joint" x="680" y="60" width="240" height="90" rx="22"/>
+            <!-- 가운데 몸통 -->
+            <path class="nvg__bridge" d="M560 140 Q800 90 1040 140 L1060 420 Q800 470 540 420 Z"/>
+            <circle class="nvg__knob" cx="800" cy="300" r="34"/>
+            <circle class="nvg__knob-dot" cx="800" cy="282" r="6"/>
+            <!-- 접안부(고무 눈컵) 두 개 -->
+            <circle cx="540" cy="450" r="400" fill="url(#nvg-cup)"/>
+            <circle cx="1060" cy="450" r="400" fill="url(#nvg-cup)"/>
+            <circle class="nvg__ribs" cx="540" cy="450" r="368"/>
+            <circle class="nvg__ribs" cx="1060" cy="450" r="368"/>
+            <circle class="nvg__lip" cx="540" cy="450" r="334"/>
+            <circle class="nvg__lip" cx="1060" cy="450" r="334"/>
+          </g>
+        </svg>
+        <p class="nvg__hud nvg__hud--tl">NVG · GEN III</p>
+        <p class="nvg__hud nvg__hud--tr" id="nvg-state">PWR ON</p>
+        <p class="nvg__hud nvg__hud--bc">AUTO-GATED · GAIN 0.85</p>
+      </div>
     </div>
     <div class="nvg__flash"></div>
   </div>

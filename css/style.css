@@ -1810,10 +1810,12 @@ html:not(.js-reveal) .chart__line {
 
 /* =========================================================
    15. 야간투시경(NVG) 전환 연출
-   NIGHT로 바꿀 때: 고글이 위에서 내려와 씌워짐 → 튜브가 켜지며 녹색으로 번쩍
-                    → 렌즈 속 시야가 커지며 밤 화면이 드러남
+   NIGHT로 바꿀 때: 고글 본체가 헬멧에서 내려옴 → 눈에 닿으며 주변이 어두워짐
+                    → 튜브가 켜지며 녹색으로 번쩍 → 렌즈 속 시야가 커지며 밤 화면이 드러남
    DAY로 바꿀 때:   시야가 좁아지며 렌즈 두 개로 모임 → 튜브가 꺼짐
-                    → 고글을 위로 젖혀 올림 → 햇빛에 눈이 부심
+                    → 눈에서 떼는 순간 주변이 밝아짐 → 본체만 위로 젖혀 올라감 → 햇빛에 눈이 부심
+   - 움직이는 것은 고글 모양(nvg__device)뿐. 직사각형 판은 움직이지 않는다
+   - 주변 어둠(nvg__dark)은 제자리에서 진해지고 옅어지기만 한다
    - 렌즈 속 화면은 그림이 아니라 "진짜 페이지"를 backdrop-filter로 녹색으로 바꾼 것
    - 시간 값은 theme.js의 NVG 설정과 맞춰야 한다 (1.8s / 1.6s)
    ========================================================= */
@@ -1822,7 +1824,6 @@ html:not(.js-reveal) .chart__line {
   inset: 0;
   z-index: 1000;
   overflow: hidden;
-  perspective: 1400px;
   pointer-events: none;
   visibility: hidden;
 }
@@ -1832,7 +1833,8 @@ html:not(.js-reveal) .chart__line {
   visibility: visible;
 }
 
-/* 화면을 꽉 채우는 16:9 무대 (넘치는 부분은 잘림). 렌즈가 항상 동그랗게 유지된다 */
+/* 화면을 꽉 채우는 16:9 무대 (넘치는 부분은 잘림). 렌즈가 항상 동그랗게 유지된다.
+   무대 자체는 마지막 "렌즈 속으로 들어가는" 확대에만 쓰인다 */
 .nvg__stage {
   position: absolute;
   left: 50%;
@@ -1841,12 +1843,40 @@ html:not(.js-reveal) .chart__line {
   height: max(56.25vw, 100vh);
   transform: translate(-50%, -50%);
   transform-origin: 50% 50%;
+  perspective: 1600px;
+}
+
+/* 주변 어둠: 렌즈 자리만 부드럽게 뚫린 검은 막 */
+.nvg__dark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: 0;
+  transform-origin: 50% 50%;
+}
+
+/* 고글 본체: 헬멧 연결부(화면 위쪽)를 축으로 내려오고 젖혀 올라간다 */
+.nvg__device {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% -55%;
+  transform: translateY(-125%) rotateX(-70deg);
 }
 
 .nvg__view,
-.nvg__housing,
+.nvg__body,
+.nvg__shade,
 .nvg__eye {
   position: absolute;
+}
+
+.nvg__shade {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.8;
 }
 
 .nvg__view {
@@ -1854,37 +1884,60 @@ html:not(.js-reveal) .chart__line {
   clip-path: url(#nvg-eyes);
   -webkit-backdrop-filter: grayscale(1) sepia(1) hue-rotate(68deg) saturate(6) brightness(0.92) contrast(1.3);
   backdrop-filter: grayscale(1) sepia(1) hue-rotate(68deg) saturate(6) brightness(0.92) contrast(1.3);
+  /* 노이즈 + 주사선: 두 렌즈를 합친 한 장에 칠해서 겹치는 곳에 이음매가 없다 */
+  background:
+    repeating-linear-gradient(to bottom, rgba(0, 30, 6, 0.22) 0 1px, transparent 1px 3px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 1 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 100% 100%, 180px 180px;
   background-color: rgba(40, 255, 90, 0.08);
+  animation: nvg-grain 0.35s steps(4) infinite;
 }
 
-.nvg__housing {
+.nvg__body {
   inset: 0;
   width: 100%;
   height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55));
 }
 
-.nvg__bridge {
-  fill: #121512;
+.nvg__arm { fill: url(#nvg-metal); }
+.nvg__arm-joint { fill: #141714; stroke: #2e332e; stroke-width: 3; }
+.nvg__bridge { fill: url(#nvg-metal); stroke: #2a2f2a; stroke-width: 3; }
+.nvg__knob { fill: #0d0f0d; stroke: #3b423b; stroke-width: 5; }
+.nvg__knob-dot { fill: #c97f00; }
+
+/* 고무 눈컵의 주름 */
+.nvg__ribs {
+  fill: none;
+  stroke: #1d211d;
+  stroke-width: 46;
+  stroke-dasharray: 5 13;
 }
 
-/* 렌즈 한 개 = 노이즈 + 주사선 + 가장자리 어둡게 */
+/* 렌즈 테두리의 금속 링 */
+.nvg__lip {
+  fill: none;
+  stroke: #424a42;
+  stroke-width: 6;
+}
+
+/* 렌즈 한 개: 전원 켜짐/꺼짐 층과 유리 반사광을 담는 동그라미 */
 .nvg__eye {
   top: 13.333%;
   width: 41.25%;
   aspect-ratio: 1;
   border-radius: 50%;
   overflow: hidden;
-  background:
-    radial-gradient(circle, transparent 52%, rgba(0, 14, 2, 0.55) 80%, rgba(0, 0, 0, 0.95) 100%),
-    repeating-linear-gradient(to bottom, rgba(0, 30, 6, 0.22) 0 1px, transparent 1px 3px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 1 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 100% 100%, 100% 100%, 180px 180px;
-  mix-blend-mode: normal;
-  animation: nvg-grain 0.35s steps(4) infinite;
 }
 
 .nvg__eye--l { left: 13.125%; }
-.nvg__eye--r { left: 45.625%; }
+/* 오른쪽 렌즈는 왼쪽 렌즈와 겹치는 부분을 비워서, 켜지고 꺼질 때 겹친 곳이 두 번 칠해지지 않게 한다 */
+.nvg__eye--r {
+  left: 45.625%;
+  -webkit-mask-image: radial-gradient(50% 50% at -28.79% 50%, transparent 99.5%, #000 100%);
+  mask-image: radial-gradient(50% 50% at -28.79% 50%, transparent 99.5%, #000 100%);
+}
 
 /* 튜브 전원 레이어: 꺼짐(검정) ↔ 켜짐 순간 번쩍(연두빛) */
 .nvg__eye::after {
@@ -1895,12 +1948,26 @@ html:not(.js-reveal) .chart__line {
   opacity: 0;
 }
 
+/* 꺼진 렌즈 유리에 비치는 반사광 (전원이 꺼져 있을 때만 보임) */
+.nvg__eye::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 34% 20% at 34% 28%, rgba(220, 235, 255, 0.32), transparent 70%),
+    radial-gradient(circle at 70% 74%, rgba(130, 90, 210, 0.22), transparent 38%),
+    radial-gradient(circle at 50% 50%, rgba(40, 120, 80, 0.16), transparent 62%);
+  opacity: 0;
+}
+
 @keyframes nvg-grain {
-  0% { background-position: 0 0, 0 0, 0 0; }
-  25% { background-position: 0 0, 0 1px, -40px 30px; }
-  50% { background-position: 0 0, 0 2px, 60px -20px; }
-  75% { background-position: 0 0, 0 1px, -20px -50px; }
-  100% { background-position: 0 0, 0 0, 30px 40px; }
+  0% { background-position: 0 0, 0 0; }
+  25% { background-position: 0 1px, -40px 30px; }
+  50% { background-position: 0 2px, 60px -20px; }
+  75% { background-position: 0 1px, -20px -50px; }
+  100% { background-position: 0 0, 30px 40px; }
 }
 
 .nvg__hud {
@@ -1926,12 +1993,24 @@ html:not(.js-reveal) .chart__line {
 }
 
 /* ---------- NIGHT: 고글 내리기 (1.8초) ---------- */
+.nvg.is-lowering .nvg__device {
+  animation: nvg-device-down 1.8s forwards;
+}
+
+.nvg.is-lowering .nvg__dark {
+  animation: nvg-dark-in 1.8s forwards;
+}
+
 .nvg.is-lowering .nvg__stage {
-  animation: nvg-lower 1.8s forwards;
+  animation: nvg-zoom-in 1.8s forwards;
 }
 
 .nvg.is-lowering .nvg__eye::after {
   animation: nvg-power-on 1.8s linear forwards;
+}
+
+.nvg.is-lowering .nvg__eye::before {
+  animation: nvg-glass-off 1.8s linear forwards;
 }
 
 .nvg.is-lowering .nvg__view,
@@ -1943,37 +2022,68 @@ html:not(.js-reveal) .chart__line {
   animation-fill-mode: none, forwards;
 }
 
+.nvg.is-lowering .nvg__shade {
+  animation: nvg-fade-late 1.8s linear forwards;
+}
+
 .nvg.is-lowering .nvg__hud {
   animation: nvg-hud 1.8s linear forwards;
 }
 
-@keyframes nvg-lower {
+/* 헬멧 축을 중심으로 아래로 내려와 눈앞에 "착" 걸림 */
+@keyframes nvg-device-down {
   0% {
-    transform: translate(-50%, -165%) rotateX(-55deg) scale(1.05);
-    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.05);
+    transform: translateY(-125%) rotateX(-70deg);
+    animation-timing-function: cubic-bezier(0.3, 0.6, 0.35, 1);
   }
   26% {
-    transform: translate(-50%, -50%) rotateX(0deg) scale(1);
+    transform: translateY(0) rotateX(0deg);
+    animation-timing-function: ease-out;
   }
   30% {
-    transform: translate(-50%, -49%) rotateX(0deg) scale(1); /* 착 하고 걸리는 반동 */
+    transform: translateY(1.2%) rotateX(1.5deg); /* 걸리는 순간의 반동 */
+    animation-timing-function: ease-in-out;
   }
-  34%, 56% {
-    transform: translate(-50%, -50%) rotateX(0deg) scale(1);
+  34%, 100% {
+    transform: translateY(0) rotateX(0deg);
+  }
+}
+
+/* 눈컵이 얼굴에 가까워질수록 바깥 빛이 가려진다 */
+@keyframes nvg-dark-in {
+  0%, 8% {
+    opacity: 0;
+    transform: scale(1.4);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  27%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 렌즈 속으로 빨려 들어가며 시야가 열림 */
+@keyframes nvg-zoom-in {
+  0%, 56% {
+    transform: translate(-50%, -50%) scale(1);
     animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
   }
   100% {
-    transform: translate(-50%, -50%) scale(3.4); /* 렌즈 속으로 빨려 들어가며 시야가 열림 */
+    transform: translate(-50%, -50%) scale(3.4);
   }
 }
 
 @keyframes nvg-power-on {
-  0%, 30% { opacity: 1; background-color: #000; }
-  33% { opacity: 1; background-color: #000; }
+  0%, 33% { opacity: 1; background-color: #000; }
   36% { opacity: 0.95; background-color: #d6ffc8; } /* 튜브 켜지는 순간 번쩍 */
   40% { opacity: 0.2; background-color: #9dff8a; }
   43% { opacity: 0.45; background-color: #9dff8a; } /* 한 번 더 깜빡 */
   52%, 100% { opacity: 0; background-color: #9dff8a; }
+}
+
+@keyframes nvg-glass-off {
+  0%, 32% { opacity: 1; }
+  36%, 100% { opacity: 0; }
 }
 
 @keyframes nvg-fade-late {
@@ -1991,14 +2101,27 @@ html:not(.js-reveal) .chart__line {
 
 /* ---------- DAY: 고글 올리기 (1.6초) ---------- */
 .nvg.is-raising .nvg__stage {
-  animation: nvg-raise 1.6s forwards;
+  animation: nvg-zoom-out 1.6s forwards;
+}
+
+.nvg.is-raising .nvg__dark {
+  animation: nvg-dark-out 1.6s forwards;
+}
+
+.nvg.is-raising .nvg__device {
+  animation: nvg-device-up 1.6s forwards;
 }
 
 .nvg.is-raising .nvg__eye::after {
   animation: nvg-power-off 1.6s linear forwards;
 }
 
-.nvg.is-raising .nvg__view {
+.nvg.is-raising .nvg__eye::before {
+  animation: nvg-glass-on 1.6s linear forwards;
+}
+
+.nvg.is-raising .nvg__view,
+.nvg.is-raising .nvg__shade {
   animation: nvg-fade-early 1.6s linear forwards;
 }
 
@@ -2018,17 +2141,38 @@ html:not(.js-reveal) .chart__line {
   animation: nvg-glare 1.6s linear forwards;
 }
 
-@keyframes nvg-raise {
+/* 넓던 시야가 렌즈 두 개로 다시 모임 */
+@keyframes nvg-zoom-out {
   0% {
     transform: translate(-50%, -50%) scale(3.4);
     animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
-  32%, 52% {
-    transform: translate(-50%, -50%) rotateX(0deg) scale(1);
-    animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.2);
+  32%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* 눈에서 떼는 순간 바깥 빛이 들어옴 */
+@keyframes nvg-dark-out {
+  0%, 50% {
+    opacity: 1;
+    transform: scale(1);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+  }
+  68%, 100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+/* 헬멧 축을 중심으로 위로 젖혀 올림 */
+@keyframes nvg-device-up {
+  0%, 52% {
+    transform: translateY(0) rotateX(0deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.7, 0.3);
   }
   100% {
-    transform: translate(-50%, -170%) rotateX(-60deg) scale(1.05); /* 위로 젖혀 올림 */
+    transform: translateY(-125%) rotateX(-70deg);
   }
 }
 
@@ -2036,6 +2180,11 @@ html:not(.js-reveal) .chart__line {
   0%, 44% { opacity: 0; background-color: #000; }
   47% { opacity: 0.85; background-color: #d6ffc8; } /* 꺼지기 직전 번쩍 */
   52%, 100% { opacity: 1; background-color: #000; }
+}
+
+@keyframes nvg-glass-on {
+  0%, 50% { opacity: 0; }
+  56%, 100% { opacity: 1; }
 }
 
 @keyframes nvg-fade-early {
