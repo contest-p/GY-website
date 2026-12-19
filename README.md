@@ -42,14 +42,26 @@ images/
 2. **GitHub 프로젝트**: 페이지 로드/재시도 click → `state.status`가 loading → success/error/empty → `render()`가 Projects 영역을 다시 그림
 3. **폼 검증**: input/submit → 필드별 에러 메시지 계산 → 에러 문구와 빨간 테두리 표시/숨김
 4. **언어 필터**: 필터 버튼 click → `state.filter` 변경 → `filter()`로 고른 카드만 렌더링
-5. **해병대 엠블럼**: pointerdown/move/up → `dx, dy`와 잡힘 여부 변경 → CSS 변수와 클래스로 위치, 표정, 복귀 애니메이션 변경
+5. **해병대 엠블럼**: pointerdown/move/up → `dx, dy`, 잡힘 여부, 변신 모드 변경 → CSS 변수와 클래스로 위치, 낙하산/장갑차 변신, 복귀 애니메이션 변경
 
 ## 해병대 엠블럼 드래그 동작 원리
 - 평소에는 CSS `@keyframes float`로 둥실둥실 떠 있습니다.
 - `pointerdown`에서 잡은 위치를 기억하고 `setPointerCapture`로 커서를 붙잡습니다.
 - `pointermove`마다 이동량(dx, dy)을 계산해 CSS 변수 `--dx`, `--dy`로 넘기면 `transform: translate()`가 따라 움직입니다.
-- `pointerup`에서 `is-returning` 클래스(튕기는 transition)를 켠 뒤 dx, dy를 0으로 돌리면 제자리로 돌아갑니다.
+- `pointerup`에서 놓은 위치를 보고 변신 모드를 정합니다. 위로 끌었으면 낙하산(`.mode-chute`), 옆이나 아래면 장갑차(`.mode-tank`, 돌아가는 방향을 바라봄).
+- `is-returning` 클래스(1.8초 transition)를 켠 뒤 dx, dy를 0으로 돌리면 천천히 제자리로 돌아오고, `transitionend`에서 변신을 풀어 다시 엠블럼이 됩니다.
 - HTML에 `style="..."`은 쓰지 않았습니다. 드래그 위치처럼 계속 바뀌는 값만 JS에서 CSS 변수로 넘깁니다.
+
+## DAY / NIGHT 야간투시경 전환
+- 테마 버튼을 누르면 바로 바뀌지 않고 야간투시경(NVG) 연출이 먼저 재생됩니다. (theme.js + style.css 15번 구역)
+- NIGHT: 고글이 위에서 내려와 씌워짐 → 튜브가 켜지며 녹색으로 번쩍 → 렌즈 속으로 들어가며 밤 화면이 열림
+- DAY: 시야가 렌즈 두 개로 좁아짐 → 튜브가 꺼짐 → 고글을 위로 젖혀 올림 → 햇빛에 눈부심
+- 렌즈 속 녹색 화면은 그림이 아니라 실제 페이지에 `backdrop-filter`를 건 것입니다.
+- 흐름: click → 연출 클래스 추가 → (렌즈가 화면을 덮은 순간) theme 상태 변경 + localStorage 저장 → data-theme 변경 → 연출 클래스 제거
+- `prefers-reduced-motion`(움직임 줄이기) 설정 사용자에게는 연출 없이 바로 바뀝니다.
+
+## HUD 좌표
+- Hero 위에서 마우스를 움직이면 좌표가 표시됩니다. 지도처럼 Hero의 왼쪽 아래가 (0, 0)이고 위로 갈수록 Y가 커집니다.
 
 ## 보너스
 - 언어별 필터, 타이핑 효과, 시스템 다크 모드 감지(`prefers-color-scheme`)

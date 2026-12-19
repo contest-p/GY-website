@@ -393,5 +393,44 @@
   </footer>
 
   <button type="button" class="scroll-top mono" id="scroll-top" aria-label="맨 위로 이동">TOP</button>
+
+  <!-- 야간투시경(NVG) 전환 연출: DAY/NIGHT 버튼을 누를 때만 잠깐 나타난다 -->
+  <div class="nvg" id="nvg" aria-hidden="true">
+    <div class="nvg__stage">
+      <!-- 렌즈: 뒤에 있는 실제 페이지를 녹색 형광으로 바꿔 보여 준다 (backdrop-filter) -->
+      <div class="nvg__view"></div>
+      <span class="nvg__eye nvg__eye--l"></span>
+      <span class="nvg__eye nvg__eye--r"></span>
+      <!-- 고글 몸체: 두 개의 렌즈 구멍이 뚫린 검은 판 -->
+      <svg class="nvg__housing" viewBox="0 0 1600 900" preserveAspectRatio="none">
+        <defs>
+          <clipPath id="nvg-eyes" clipPathUnits="objectBoundingBox">
+            <ellipse cx="0.3375" cy="0.5" rx="0.20625" ry="0.36667"/>
+            <ellipse cx="0.6625" cy="0.5" rx="0.20625" ry="0.36667"/>
+          </clipPath>
+          <mask id="nvg-holes">
+            <rect width="1600" height="900" fill="#fff"/>
+            <circle cx="540" cy="450" r="330" fill="#000"/>
+            <circle cx="1060" cy="450" r="330" fill="#000"/>
+          </mask>
+          <radialGradient id="nvg-rim" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0.86" stop-color="#000"/>
+            <stop offset="0.93" stop-color="#2b302c"/>
+            <stop offset="1" stop-color="#0a0c0a"/>
+          </radialGradient>
+        </defs>
+        <g mask="url(#nvg-holes)">
+          <rect width="1600" height="900" fill="#060706"/>
+          <circle cx="540" cy="450" r="380" fill="url(#nvg-rim)"/>
+          <circle cx="1060" cy="450" r="380" fill="url(#nvg-rim)"/>
+          <path class="nvg__bridge" d="M760 200 L840 200 L860 250 L740 250 Z"/>
+        </g>
+      </svg>
+      <p class="nvg__hud nvg__hud--tl">NVG · GEN III</p>
+      <p class="nvg__hud nvg__hud--tr" id="nvg-state">PWR ON</p>
+      <p class="nvg__hud nvg__hud--bc">AUTO-GATED · GAIN 0.85</p>
+    </div>
+    <div class="nvg__flash"></div>
+  </div>
 </body>
 </html>
